@@ -10,6 +10,7 @@
                <div class="card-grid" id="새그리드"></div>  ③ 맨 아래 script 의 GRIDS 에 한 줄 추가
   2) 이미지   → 맨 아래 <script> 의 CARDS1 / CARDS2 목록(이름, 파일명) 수정
   3) 영상     → 파일명이 .mp4 로 끝나면 자동으로 영상 칸
+  4) 크게 보기 → 좌우 화살표 버튼 / 키보드 ← → / 모바일 좌우 스와이프로 넘기기 (같은 탭 안에서만)
 -->
 <style>
   :root{
@@ -44,7 +45,7 @@
   .card-item .img-box{position:relative;aspect-ratio:1080/1920;background:#eee;border:1px solid var(--line);
                       border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center;
                       color:#999;font-size:.85em;text-align:center;white-space:pre-line;padding:6px}
-    .card-item img,.card-item video{width:100%;height:100%;object-fit:cover;display:block}
+  .card-item img,.card-item video{width:100%;height:100%;object-fit:cover;display:block}
   /* 카드뉴스 2 : 1080x1350 (4:5) 비율, 이미지 전체 표시 */
   #cards2 .card-item .img-box{aspect-ratio:1080/1350;padding:0}
   #cards2 .card-item img{object-fit:contain}
@@ -61,12 +62,25 @@
   .card-item figcaption{text-align:center;font-weight:700;margin-top:6px;color:var(--main)}
   @media (max-width:760px){ .card-grid{grid-template-columns:repeat(2,1fr)} }
 
+  /* 크게 보기 */
   .viewer{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:99;
-          align-items:center;justify-content:center;cursor:zoom-out}
+          align-items:center;justify-content:center;cursor:zoom-out;touch-action:pan-y}
   .viewer.show{display:flex}
   .viewer img,.viewer video{max-height:94vh;max-width:94vw;border-radius:8px}
   .viewer video{cursor:default;background:#000}
-  .viewer .v-title{position:absolute;top:14px;left:0;right:0;text-align:center;color:#fff;font-weight:700}
+  .viewer .v-title{position:absolute;top:14px;left:0;right:0;text-align:center;color:#fff;font-weight:700;pointer-events:none}
+  .viewer .v-count{position:absolute;bottom:14px;left:0;right:0;text-align:center;color:#fff;font-size:.9em;opacity:.85;pointer-events:none}
+  .nav-btn{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;
+           border:0;background:rgba(255,255,255,.2);color:#fff;font-size:26px;line-height:1;cursor:pointer;
+           display:flex;align-items:center;justify-content:center;z-index:2}
+  .nav-btn:hover{background:rgba(255,255,255,.4)}
+  .nav-prev{left:14px}
+  .nav-next{right:14px}
+  @media (max-width:760px){
+    .nav-btn{width:40px;height:40px;font-size:22px}
+    .nav-prev{left:6px}
+    .nav-next{right:6px}
+  }
 </style>
 </head>
 <body>
@@ -82,26 +96,28 @@
   </nav>
 
   <main class="content">
-<section class="panel active" id="cards2">
+    <section class="panel active" id="cards2">
       <h2>단백밀362</h2>
-      <p class="note">이미지·영상을 누르면 크게 볼 수 있어요. (바깥 부분을 누르거나 ESC로 닫기)</p>
+      <p class="note">이미지·영상을 누르면 크게 볼 수 있어요. 좌우로 넘길 수 있어요. (바깥 부분을 누르거나 ESC로 닫기)</p>
       <div class="card-grid" id="cardGrid2"></div>
     </section>
-    
+
     <section class="panel" id="cards1">
       <h2>플로라데카 오일</h2>
-      <p class="note">이미지·영상을 누르면 크게 볼 수 있어요. (바깥 부분을 누르거나 ESC로 닫기)</p>
+      <p class="note">이미지·영상을 누르면 크게 볼 수 있어요. 좌우로 넘길 수 있어요. (바깥 부분을 누르거나 ESC로 닫기)</p>
       <div class="card-grid" id="cardGrid1"></div>
     </section>
-    
   </main>
   </div>
 </div>
 
 <div class="viewer" id="viewer">
   <div class="v-title" id="viewerTitle"></div>
+  <button class="nav-btn nav-prev" id="navPrev" aria-label="이전">&#10094;</button>
   <img id="viewerImg" alt="">
   <video id="viewerVideo" controls playsinline></video>
+  <button class="nav-btn nav-next" id="navNext" aria-label="다음">&#10095;</button>
+  <div class="v-count" id="viewerCount"></div>
 </div>
 
 <script>
@@ -146,56 +162,118 @@
   ];
 
   /* ---------- 아래는 수정할 필요 없음 ---------- */
+  function toItem(c){
+    return {
+      title: c[0],
+      name: c[1],
+      url: /^https?:\/\//.test(c[1]) ? c[1] : CARD_BASE + c[1],
+      isVideo: /\.(mp4|webm|mov)$/i.test(c[1])
+    };
+  }
+
   function buildGrid(gridId, list){
     var grid = document.getElementById(gridId);
-    list.forEach(function(c){
-      var url = /^https?:\/\//.test(c[1]) ? c[1] : CARD_BASE + c[1];
-      var isVideo = /\.(mp4|webm|mov)$/i.test(c[1]);
+    var items = list.map(toItem);
+    items.forEach(function(it, idx){
       var fig = document.createElement('figure');
-      fig.className = 'card-item' + (isVideo ? ' is-video' : '');
+      fig.className = 'card-item' + (it.isVideo ? ' is-video' : '');
       var box = document.createElement('div');
       box.className = 'img-box';
       var media;
-      if (isVideo) {
+      if (it.isVideo) {
         media = document.createElement('video');
-        media.src = url + '#t=0.1';
+        media.src = it.url + '#t=0.1';
         media.muted = true; media.playsInline = true; media.preload = 'metadata';
         box.appendChild(media);
         box.insertAdjacentHTML('beforeend', '<div class="play-btn"><span></span></div><div class="video-badge">VIDEO</div>');
       } else {
         media = document.createElement('img');
-        media.loading = 'lazy'; media.src = url; media.alt = c[0];
+        media.loading = 'lazy'; media.src = it.url; media.alt = it.title;
         box.appendChild(media);
       }
-      media.onerror = function(){ box.textContent = (isVideo ? '영상 없음\n' : '이미지 없음\n') + c[1]; };
+      media.onerror = function(){ box.textContent = (it.isVideo ? '영상 없음\n' : '이미지 없음\n') + it.name; };
       var cap = document.createElement('figcaption');
-      cap.textContent = (isVideo ? '🎬 ' : '') + c[0];
+      cap.textContent = (it.isVideo ? '🎬 ' : '') + it.title;
       fig.appendChild(box); fig.appendChild(cap);
-      fig.addEventListener('click', function(){ openViewer(url, c[0], isVideo); });
+      fig.addEventListener('click', function(){ openViewer(items, idx); });
       grid.appendChild(fig);
     });
   }
   GRIDS.forEach(function(g){ buildGrid(g[0], g[1]); });
 
+  /* ---------- 크게 보기 + 넘기기 ---------- */
   var viewer = document.getElementById('viewer');
   var vImg = document.getElementById('viewerImg');
   var vVideo = document.getElementById('viewerVideo');
-  function openViewer(url, title, isVideo){
-    document.getElementById('viewerTitle').textContent = (isVideo ? '🎬 ' : '') + title;
-    if (isVideo) {
-      vImg.style.display = 'none'; vVideo.style.display = 'block';
-      vVideo.src = url; vVideo.play().catch(function(){});
+  var vTitle = document.getElementById('viewerTitle');
+  var vCount = document.getElementById('viewerCount');
+  var navPrev = document.getElementById('navPrev');
+  var navNext = document.getElementById('navNext');
+  var curItems = [], curIdx = 0;
+
+  function showCurrent(){
+    var it = curItems[curIdx];
+    vTitle.textContent = (it.isVideo ? '🎬 ' : '') + it.title;
+    vCount.textContent = (curIdx + 1) + ' / ' + curItems.length;
+    if (it.isVideo) {
+      vImg.style.display = 'none';
+      vVideo.style.display = 'block';
+      vVideo.src = it.url;
+      vVideo.play().catch(function(){});
     } else {
-      vVideo.pause(); vVideo.style.display = 'none';
-      vImg.style.display = 'block'; vImg.src = url;
+      vVideo.pause();
+      vVideo.style.display = 'none';
+      vImg.style.display = 'block';
+      vImg.src = it.url;
     }
+    navPrev.style.visibility = curIdx > 0 ? 'visible' : 'hidden';
+    navNext.style.visibility = curIdx < curItems.length - 1 ? 'visible' : 'hidden';
+  }
+  function openViewer(items, idx){
+    curItems = items; curIdx = idx;
+    showCurrent();
     viewer.classList.add('show');
   }
+  function go(step){
+    var n = curIdx + step;
+    if (n < 0 || n >= curItems.length) return;
+    curIdx = n;
+    showCurrent();
+  }
   function closeViewer(){ vVideo.pause(); viewer.classList.remove('show'); }
+
+  navPrev.addEventListener('click', function(e){ e.stopPropagation(); go(-1); });
+  navNext.addEventListener('click', function(e){ e.stopPropagation(); go(1); });
   vVideo.addEventListener('click', function(e){ e.stopPropagation(); });
   viewer.addEventListener('click', closeViewer);
-  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeViewer(); });
+  document.addEventListener('keydown', function(e){
+    if (!viewer.classList.contains('show')) return;
+    if (e.key === 'Escape') closeViewer();
+    else if (e.key === 'ArrowLeft') go(-1);
+    else if (e.key === 'ArrowRight') go(1);
+  });
 
+  /* 모바일 스와이프 */
+  var touchX = null, touchY = null, swiped = false;
+  viewer.addEventListener('touchstart', function(e){
+    touchX = e.touches[0].clientX; touchY = e.touches[0].clientY; swiped = false;
+  }, {passive:true});
+  viewer.addEventListener('touchend', function(e){
+    if (touchX === null) return;
+    var dx = e.changedTouches[0].clientX - touchX;
+    var dy = e.changedTouches[0].clientY - touchY;
+    touchX = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
+      swiped = true;
+      go(dx < 0 ? 1 : -1);
+    }
+  });
+  /* 스와이프 직후엔 '바깥 클릭=닫기'가 작동하지 않게 */
+  viewer.addEventListener('click', function(e){
+    if (swiped) { e.stopImmediatePropagation(); swiped = false; }
+  }, true);
+
+  /* 탭 전환 */
   document.querySelectorAll('.tab').forEach(function(btn){
     btn.addEventListener('click', function(){
       document.querySelectorAll('.tab').forEach(function(b){ b.classList.remove('active'); });
