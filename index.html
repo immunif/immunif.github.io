@@ -5,96 +5,94 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>▶영상확인하기</title>
 <style>
-  :root {
-    --main: #2f5d46;
-    --main-light: #eaf2ec;
-    --bg: #f7f7f5;
-    --text: #222;
-    --sub: #666;
-    --line: #dcdcdc;
-  }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif;
-    font-size: 16px;
-    line-height: 1.7;
+    background: #111;
+    color: #eee;
+    font-family: -apple-system, "Segoe UI", Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     min-height: 100vh;
-    padding: 40px 16px 60px;
+    padding: 40px 20px;
   }
   section {
     width: 100%;
-    max-width: 1010px;
-    margin: 0 auto;
-    padding: 24px;
-    background: #fff;
-    border: 1px solid var(--line);
-    border-radius: 12px;
+    max-width: 960px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
   }
   h1 {
-    font-size: 1.3em;
-    font-weight: 700;
-    line-height: 1.5;
-    color: var(--main);
+    font-size: 1.2rem;
+    margin-bottom: 16px;
+    font-weight: 500;
+    color: #ccc;
     text-align: center;
-    margin-bottom: 18px;
   }
-  h1 small {
-    display: block;
-    font-size: 0.7em;
-    font-weight: 400;
-    color: var(--sub);
+  .desc {
+    font-size: 0.95rem;
+    line-height: 1.7;
+    color: #ffffff;
+    text-align: center;
+    margin-bottom: 24px;
+    white-space: pre-line;
   }
-  .video-box {
+  .desc .hl { color: #ffd400; }
+  .download-row {
     width: 100%;
+    max-width: 960px;
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 12px;
+  }
+  .download-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border-radius: 6px;
+    background: #fffff0;
+    color: #111;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.2s ease;
+  }
+  .download-btn:hover { background: #ebebd0; }
+  .yt-embed {
+    width: 100%;
+    max-width: 960px;
     aspect-ratio: 16 / 9;
-    border: 1px solid var(--line);
     border-radius: 8px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
     background: #000;
     overflow: hidden;
   }
-  .video-box video {
+  .yt-embed video {
     width: 100%;
     height: 100%;
+    border: 0;
     display: block;
-  }
-  .download-row {
-    display: flex;
-    justify-content: flex-end;
-    margin-top: 14px;
-  }
-  .download-btn {
-    padding: 6px 16px;
-    border: 1px solid var(--main);
-    border-radius: 6px;
-    background: var(--main);
-    color: #fff;
-    font-size: 0.95em;
-    font-weight: 700;
-    text-decoration: none;
-  }
-  .download-btn:hover { background: var(--main-light); color: var(--main); }
-  @media (max-width: 760px) {
-    body { padding-top: 24px; }
-    section { padding: 16px; }
-    h1 { font-size: 1.15em; }
   }
 </style>
 </head>
 <body>
-  <section>
-    <h1>발효 플로라데카 오일 <small>YouTube (롱폼용)</small></h1>
+  <section><br><br>
+    <h1>발효 플로라데카 오일<br> YouTube (롱폼용)</h1><br>
 
-    <div class="video-box">
-      <video src="https://github.com/immunif/immunif.github.io/releases/download/v1.0/_._4K_._.6.mp4#t=0.1" title="발효 플로라데카 오일" controls playsinline preload="metadata"></video>
+    <div class="yt-embed">
+      <video src="https://github.com/immunif/immunif.github.io/releases/download/v1.0/_._4K_._.6.mp4" title="발효 플로라데카 오일" controls playsinline preload="metadata"></video>
     </div>
 
     <!-- 다운로드 버튼 (사용하려면 이 줄과 아래 주석 기호를 지우고 href 주소를 넣으세요)
     <div class="download-row">
-      <a class="download-btn" href="다운로드_주소">⬇ 영상 다운로드 (mp4)</a>
+      <a class="download-btn" href="다운로드_주소">
+        ⬇ 영상 다운로드 (mp4)
+      </a>
     </div>
     -->
+
   </section>
 </body>
 </html>
